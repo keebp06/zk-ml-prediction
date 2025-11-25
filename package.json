@@ -1,0 +1,15 @@
+{
+  "name": "zk-ml-prediction",
+  "version": "1.0.0",
+  "description": "Zero-Knowledge Proof for verifiable AI model predictions (decision stump + Groth16).",
+  "scripts": {
+    "compile": "circom decision_stump.circom --r1cs --wasm --sym",
+    "powersoftau": "snarkjs powersoftau new bn128 12 pot12_0000.ptau && snarkjs powersoftau contribute pot12_0000.ptau pot12_0001.ptau -e=\"random text\" && snarkjs powersoftau prepare phase2 pot12_0001.ptau pot12_final.ptau",
+    "setup": "snarkjs groth16 setup decision_stump.r1cs pot12_final.ptau stump_0000.zkey",
+    "contribute": "snarkjs zkey contribute stump_0000.zkey stump_final.zkey -e=\"another random text\"",
+    "export-vkey": "snarkjs zkey export verificationkey stump_final.zkey verification_key.json",
+    "witness": "node decision_stump_js/generate_witness.js decision_stump_js/decision_stump.wasm sample_input.json witness.wtns",
+    "prove": "snarkjs groth16 prove stump_final.zkey witness.wtns proof.json public.json",
+    "verify": "snarkjs groth16 verify verification_key.json public.json proof.json"
+  }
+}
